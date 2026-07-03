@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Custom Encoder/Decoder</title>
+<style>
+body {
+    font-family: Arial;
+    background: #111;
+    color: #eee;
+    padding: 20px;
+}
+textarea, input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: #222;
+    color: #0f0;
+    border: 1px solid #444;
+}
+button {
+    padding: 10px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h2>Reverse + Atbash + Base64 Tool</h2>
+
+<textarea id="input" rows="5" placeholder="Enter text..."></textarea>
+
+<button onclick="encode()">Encode</button>
+<button onclick="decode()">Decode</button>
+
+<h3>Output</h3>
+<textarea id="output" rows="5"></textarea>
+
+<script>
+function atbash(str) {
+    return str.split('').map(c => {
+        if (c >= 'A' && c <= 'Z') {
+            return String.fromCharCode(90 - (c.charCodeAt(0) - 65));
+        }
+        if (c >= 'a' && c <= 'z') {
+            return String.fromCharCode(122 - (c.charCodeAt(0) - 97));
+        }
+        return c;
+    }).join('');
+}
+
+function reverse(str) {
+    return str.split('').reverse().join('');
+}
+
+// Encode: reverse → atbash → base64
+function encode() {
+    let text = document.getElementById("input").value;
+
+    let step1 = reverse(text);
+    let step2 = atbash(step1);
+    let step3 = btoa(step2);
+
+    document.getElementById("output").value = step3;
+}
+
+// Decode: base64 → atbash → reverse
+function decode() {
+    let text = document.getElementById("input").value;
+
+    try {
+        let step1 = atob(text);
+        let step2 = atbash(step1);
+        let step3 = reverse(step2);
+
+        document.getElementById("output").value = step3;
+    } catch (e) {
+        document.getElementById("output").value = "Invalid Base64 input!";
+    }
+}
+</script>
+
+</body>
+</html>
